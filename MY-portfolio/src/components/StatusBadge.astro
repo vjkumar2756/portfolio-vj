@@ -1,0 +1,14 @@
+---
+interface Props {
+  status: 'merged' | 'in-review' | string;
+}
+
+const { status } = Astro.props;
+const normalized = status.toLowerCase();
+const isMerged = normalized === 'merged';
+const isReview = normalized === 'in-review';
+const label = isMerged ? 'Merged' : isReview ? 'In review' : status;
+const badgeClass = isMerged ? 'badge badge-merged' : isReview ? 'badge badge-review' : 'badge badge-neutral';
+---
+
+<span class={badgeClass}>{label}</span>

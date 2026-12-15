@@ -1,0 +1,91 @@
+---
+import type { Project } from '../data/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const num = String(index + 1).padStart(2, '0');
+---
+
+<article class="card card-link selected-card reveal" style={`--i: ${index}`}>
+  <div class="selected-top">
+    <span class="selected-num">{num}</span>
+    <span class="selected-tag">{project.tagline}</span>
+  </div>
+
+  <h3 class="selected-title">
+    <a href={`/projects/${project.slug}`} class="stretched-link">
+      {project.name}
+    </a>
+  </h3>
+
+  <p class="selected-desc">{project.description}</p>
+
+  <ul class="chip-list selected-tech">
+    {project.tech.slice(0, 5).map((t) => (
+      <li class="chip">{t}</li>
+    ))}
+  </ul>
+
+  <div class="selected-foot">
+    <span class="selected-cta">
+      Read case study <Icon name="arrow" size={14} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .selected-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .selected-top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .selected-num {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .selected-tag {
+    color: var(--muted);
+  }
+
+  .selected-title {
+    font-size: 1.2rem;
+  }
+
+  .selected-title a {
+    color: var(--text);
+  }
+
+  .selected-desc {
+    color: var(--text-2);
+    font-size: 0.96rem;
+    flex: 1;
+  }
+
+  .selected-foot {
+    padding-top: 0.25rem;
+  }
+
+  .selected-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+</style>

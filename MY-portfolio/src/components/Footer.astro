@@ -1,0 +1,121 @@
+---
+import { profile } from '../data/profile';
+import { getNavItems } from '../lib/site';
+
+interface Props {
+  hasWriting: boolean;
+}
+
+const { hasWriting } = Astro.props;
+const navItems = getNavItems({ hasWriting });
+const edu = profile.education.find((e) => !e.hidden);
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-meta">
+      <p class="footer-name">{profile.name}</p>
+      {edu && (
+        <p class="footer-sub">
+          {edu.degree} · {edu.shortName ?? edu.institution}
+        </p>
+      )}
+    </div>
+
+    <div class="footer-links-wrap">
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          {navItems.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <ul class="footer-links footer-social">
+        <li>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">
+            GitHub<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        {profile.email && (
+          <li>
+            <a href={`mailto:${profile.email}`}>Email</a>
+          </li>
+        )}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding-block: 2.25rem;
+    background: var(--bg);
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .footer-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .footer-sub {
+    margin-top: 0.25rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .footer-links-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    color: var(--text-2);
+  }
+
+  .footer-links a:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  .footer-social {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 720px) {
+    .footer-links-wrap {
+      align-items: flex-start;
+    }
+  }
+</style>

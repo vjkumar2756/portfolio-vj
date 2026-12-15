@@ -1,0 +1,146 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{tocHeadings.length > 0 && (
+  <>
+    <details class="toc-mobile">
+      <summary>Table of contents</summary>
+      <ul class="toc-list">
+        {tocHeadings.map((h) => (
+          <li class:list={[`depth-${h.depth}`]}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+
+    <aside class="toc-desktop" aria-label="Table of contents">
+      <p class="toc-label">On this page</p>
+      <ul class="toc-list">
+        {tocHeadings.map((h) => (
+          <li class:list={[`depth-${h.depth}`]}>
+            <a href={`#${h.slug}`} data-toc-link={h.slug}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+
+    <script>
+      const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      if (tocLinks.length > 0) {
+        const headingEls = tocLinks
+          .map((link) => {
+            const slug = link.getAttribute('data-toc-link');
+            return slug ? document.getElementById(slug) : null;
+          })
+          .filter((el): el is HTMLElement => Boolean(el));
+
+        const setActive = (id: string) => {
+          tocLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.getAttribute('data-toc-link') === id);
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                setActive(entry.target.id);
+                break;
+              }
+            }
+          },
+          { rootMargin: '-80px 0px -70% 0px' },
+        );
+
+        headingEls.forEach((el) => observer.observe(el));
+      }
+    </script>
+  </>
+)}
+
+<style>
+  .toc-mobile {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .toc-mobile summary {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .toc-desktop {
+    position: sticky;
+    top: 5rem;
+    border-left: 1px solid var(--border);
+    padding-left: 1rem;
+  }
+
+  .toc-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.65rem;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  .toc-list li.depth-3 {
+    padding-left: 0.85rem;
+  }
+
+  .toc-list a {
+    font-size: 0.86rem;
+    color: var(--text-2);
+    text-decoration: none;
+    line-height: 1.35;
+    display: block;
+  }
+
+  .toc-list a:hover,
+  .toc-list a.is-active {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  @media (max-width: 960px) {
+    .toc-desktop {
+      display: none;
+    }
+
+    .toc-mobile {
+      display: block;
+    }
+
+    .toc-mobile .toc-list {
+      margin-top: 0.75rem;
+    }
+  }
+</style>

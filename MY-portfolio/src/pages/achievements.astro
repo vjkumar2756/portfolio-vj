@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CertificationCard from '../components/CertificationCard.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { achievements, communityActivities } from '../data/achievements';
+import { certifications } from '../data/certifications';
+import { profile } from '../data/profile';
+
+const visibleAchievements = achievements.filter((a) => !a.hidden);
+const visibleCommunity = communityActivities.filter((c) => !c.hidden);
+const visibleCerts = certifications.filter((c) => !c.hidden);
+
+const profCerts = visibleCerts.filter((c) => c.kind === 'professional-certificate');
+const courses = visibleCerts.filter((c) => c.kind === 'course');
+
+const coursesByProvider = new Map<string, typeof courses>();
+for (const course of courses) {
+  const list = coursesByProvider.get(course.provider) ?? [];
+  list.push(course);
+  coursesByProvider.set(course.provider, list);
+}
+---
+
+<BaseLayout
+  title={`Achievements · ${profile.name}`}
+  description={`Hackathons, open-source programs, community involvement, and certifications for ${profile.name}.`}
+>
+  <PageHeader
+    eyebrow="Milestones"
+    title="Achievements & certifications"
+    lede="Hackathons, open-source programs, community involvement, and completed technical coursework."
+  />
+
+  {visibleAchievements.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Recognition</p>
+          <h2>Achievements</h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        {visibleAchievements.map((item, idx) => (
+          <article class="card ach-card reveal" style={`--i: ${idx}`}>
+            <div class="ach-top">
+              <span class="badge badge-merged">{item.result}</span>
+              <span class="ach-year">{item.year}</span>
+            </div>
+            <h3 class="ach-title">{item.title}</h3>
+            {item.organizer && <p class="ach-org">{item.organizer}</p>}
+            {item.detail && <p class="ach-detail">{item.detail}</p>}
+            {item.proofUrl && (
+              <a
+                href={item.proofUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="section-link"
+              >
+                Proof <Icon name="external" size={14} />
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {visibleCommunity.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Involvement</p>
+          <h2>Community</h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        {visibleCommunity.map((act, idx) => (
+          <article class="card comm-card reveal" style={`--i: ${idx}`}>
+            <h3>{act.name}</h3>
+            <p class="comm-summary">{act.summary}</p>
+            <ul class="comm-points">
+              {act.points.map((pt) => (
+                <li>{pt}</li>
+              ))}
+            </ul>
+            {act.url && (
+              <a href={act.url} target="_blank" rel="noopener noreferrer" class="section-link">
+                Visit <Icon name="external" size={14} />
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {visibleCerts.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Learning</p>
+          <h2>Certifications &amp; courses</h2>
+        </div>
+      </div>
+
+      {profCerts.length > 0 && (
+        <div class="cert-group">
+          <h3 class="cert-sub">Professional certificates</h3>
+          <div class="grid-2">
+            {profCerts.map((cert, idx) => (
+              <CertificationCard cert={cert} index={idx} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {Array.from(coursesByProvider.entries()).map(([provider, list]) => (
+        <div class="cert-group">
+          <h3 class="cert-sub">{provider}</h3>
+          <div class="grid-2">
+            {list.map((cert, idx) => (
+              <CertificationCard cert={cert} index={idx} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .ach-card,
+  .comm-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .ach-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .ach-year {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .ach-title {
+    font-size: 1.15rem;
+  }
+
+  .ach-org,
+  .ach-detail,
+  .comm-summary {
+    color: var(--text-2);
+    font-size: 0.94rem;
+  }
+
+  .comm-points {
+    margin: 0.25rem 0 0;
+    padding-left: 1.2rem;
+    color: var(--text-2);
+    font-size: 0.92rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .cert-group + .cert-group {
+    margin-top: 2rem;
+  }
+
+  .cert-sub {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.85rem;
+  }
+</style>

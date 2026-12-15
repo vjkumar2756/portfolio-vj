@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { profile } from '../data/profile';
+import { hasResume, isExternalUrl } from '../lib/site';
+
+const showResume = hasResume();
+const resumeExternal = isExternalUrl(profile.resumePath);
+---
+
+<BaseLayout
+  title={`Contact · ${profile.name}`}
+  description={`Get in touch with ${profile.name} for internships, research, open source, and engineering collaborations.`}
+>
+  <PageHeader
+    eyebrow="Contact"
+    title="Let's talk"
+    lede="Open to internships, research opportunities, open-source collaboration, and engineering conversations."
+  />
+
+  <section class="section wrap">
+    <div class="grid-2 contact-grid">
+      {profile.email && (
+        <article class="card card-link contact-card reveal" style="--i: 0">
+          <div class="contact-icon">
+            <Icon name="mail" size={18} />
+          </div>
+          <div>
+            <p class="contact-label">Email</p>
+            <h2 class="contact-value">
+              <a href={`mailto:${profile.email}`} class="stretched-link">
+                {profile.email}
+              </a>
+            </h2>
+          </div>
+        </article>
+      )}
+
+      <article class="card card-link contact-card reveal" style="--i: 1">
+        <div class="contact-icon">
+          <Icon name="github" size={18} />
+        </div>
+        <div>
+          <p class="contact-label">GitHub</p>
+          <h2 class="contact-value">
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="stretched-link"
+            >
+              github.com/{profile.githubUsername}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </h2>
+        </div>
+      </article>
+
+      <article class="card card-link contact-card reveal" style="--i: 2">
+        <div class="contact-icon">
+          <Icon name="linkedin" size={18} />
+        </div>
+        <div>
+          <p class="contact-label">LinkedIn</p>
+          <h2 class="contact-value">
+            <a
+              href={profile.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="stretched-link"
+            >
+              Vijay Fulwariya
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </h2>
+        </div>
+      </article>
+
+      {showResume && (
+        <article class="card card-link contact-card reveal" style="--i: 3">
+          <div class="contact-icon">
+            <Icon name={resumeExternal ? 'external' : 'download'} size={18} />
+          </div>
+          <div>
+            <p class="contact-label">Resume</p>
+            <h2 class="contact-value">
+              <a
+                href={profile.resumePath}
+                target={resumeExternal ? '_blank' : undefined}
+                rel={resumeExternal ? 'noopener noreferrer' : undefined}
+                download={resumeExternal ? undefined : true}
+                class="stretched-link"
+              >
+                {resumeExternal ? 'View resume' : 'Download PDF'}
+                {resumeExternal && <span class="sr-only"> (opens in a new tab)</span>}
+              </a>
+            </h2>
+          </div>
+        </article>
+      )}
+    </div>
+
+    <p class="timezone-note">
+      Based in Jaipur, Rajasthan, India (IST, UTC+5:30). I usually reply within a couple of days.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .contact-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    flex-shrink: 0;
+  }
+
+  .contact-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .contact-value {
+    font-size: 1.05rem;
+    margin-top: 0.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  .timezone-note {
+    margin-top: 1.5rem;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+</style>

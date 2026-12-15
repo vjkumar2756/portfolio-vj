@@ -1,0 +1,138 @@
+---
+import {
+  getArticleCover,
+  getArticleExcerpt,
+  type WritingEntry,
+} from '../../lib/writing';
+import Icon from '../Icon.astro';
+import CoverImage from './CoverImage.astro';
+
+interface Props {
+  article: WritingEntry;
+}
+
+const { article } = Astro.props;
+const { title, subtitle, category, author, tags, coverAlt } = article.data;
+const cover = getArticleCover(article);
+const excerpt = getArticleExcerpt(article);
+---
+
+<article class="card card-link featured-card reveal" style="--i: 0">
+  {cover && (
+    <div class="featured-cover">
+      <CoverImage cover={cover} alt={coverAlt ?? title} />
+    </div>
+  )}
+
+  <div class="featured-body">
+    <p class="featured-kicker">{category} · Featured</p>
+    <h2 class="featured-title">
+      <a href={`/writing/${article.id}`} class="stretched-link">
+        {title}
+      </a>
+    </h2>
+    {subtitle && <p class="featured-subtitle">{subtitle}</p>}
+    <p class="featured-desc">{excerpt}</p>
+    {tags.length > 0 && (
+      <ul class="chip-list">
+        {tags.slice(0, 4).map((tag) => (
+          <li class="chip">{tag}</li>
+        ))}
+      </ul>
+    )}
+    <div class="featured-foot">
+      <span class="featured-author">By {author}</span>
+      <span class="featured-cta">
+        Read article <Icon name="arrow" size={14} />
+      </span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .featured-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+    gap: 1.5rem;
+    padding: 1.35rem;
+    align-items: center;
+  }
+
+  .featured-card:not(:has(.featured-cover)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .featured-cover {
+    aspect-ratio: 3 / 4;
+    max-width: 320px;
+    width: 100%;
+    justify-self: center;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .featured-cover :global(.cover-picture) {
+    height: 100%;
+  }
+
+  .featured-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .featured-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .featured-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+    line-height: 1.18;
+  }
+
+  .featured-subtitle {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--text-2);
+    font-size: 1.05rem;
+  }
+
+  .featured-desc {
+    color: var(--text-2);
+  }
+
+  .featured-foot {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .featured-author {
+    color: var(--muted);
+  }
+
+  .featured-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .featured-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

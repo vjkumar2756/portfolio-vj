@@ -1,0 +1,76 @@
+---
+import type { Contribution } from '../data/types';
+import { prUrl } from '../lib/site';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  contribution: Contribution;
+  index?: number;
+}
+
+const { contribution, index = 0 } = Astro.props;
+const url = prUrl(contribution.repo, contribution.number);
+---
+
+<article
+  class="card card-link contrib-card reveal"
+  style={`--i: ${index}`}
+  data-tags={contribution.tags.join(',')}
+>
+  <div class="contrib-top">
+    <span class="contrib-repo">
+      {contribution.repo}#{contribution.number}
+    </span>
+    <StatusBadge status={contribution.status} />
+  </div>
+
+  <h3 class="contrib-title">
+    <a href={url} target="_blank" rel="noopener noreferrer" class="stretched-link">
+      {contribution.title}
+      <span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </h3>
+
+  <p class="contrib-summary">{contribution.summary}</p>
+
+  {contribution.tags.length > 0 && (
+    <ul class="chip-list">
+      {contribution.tags.map((tag) => (
+        <li class="chip">{tag}</li>
+      ))}
+    </ul>
+  )}
+</article>
+
+<style>
+  .contrib-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .contrib-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .contrib-repo {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .contrib-title {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  .contrib-summary {
+    color: var(--text-2);
+    font-size: 0.94rem;
+    flex: 1;
+  }
+</style>

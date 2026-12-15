@@ -1,0 +1,35 @@
+---
+import type { WritingEntry } from '../../lib/writing';
+import ArticleCard from './ArticleCard.astro';
+
+interface Props {
+  articles: WritingEntry[];
+}
+
+const { articles } = Astro.props;
+---
+
+{articles.length > 0 && (
+  <section class="related-section">
+    <p class="eyebrow">Keep reading</p>
+    <h2 class="related-title">Related articles</h2>
+    <div class="articles-grid">
+      {articles.map((article, idx) => (
+        <ArticleCard article={article} index={idx} />
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .related-section {
+    margin-top: 3.5rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .related-title {
+    font-family: var(--font-serif);
+    margin-bottom: 1.25rem;
+  }
+</style>

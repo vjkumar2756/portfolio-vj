@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { profile } from '../../data/profile';
+import { projects } from '../../data/projects';
+
+const visibleProjects = projects.filter((p) => !p.hidden);
+---
+
+<BaseLayout
+  title={`Projects · ${profile.name}`}
+  description={`Personal AI, machine learning, and engineering projects built by ${profile.name}.`}
+>
+  <PageHeader
+    eyebrow="Projects"
+    title="Things I've built"
+    lede="AI systems, NLP classifiers, and machine learning pipelines with code and architecture notes."
+  />
+
+  <section class="section wrap">
+    <div class="grid-2">
+      {visibleProjects.map((project, idx) => (
+        <ProjectCard project={project} index={idx} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

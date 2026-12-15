@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#f8f3e8" />
+  <rect x="44" y="44" width="1112" height="542" rx="16" fill="#fffcf5" stroke="#e5dcc8" stroke-width="2" />
+
+  <!-- Subtle paper grid -->
+  <g stroke="#ece4d2" stroke-width="1">
+    <line x1="200" y1="44" x2="200" y2="586" />
+    <line x1="400" y1="44" x2="400" y2="586" />
+    <line x1="600" y1="44" x2="600" y2="586" />
+    <line x1="800" y1="44" x2="800" y2="586" />
+    <line x1="1000" y1="44" x2="1000" y2="586" />
+    <line x1="44" y1="180" x2="1156" y2="180" />
+    <line x1="44" y1="315" x2="1156" y2="315" />
+    <line x1="44" y1="450" x2="1156" y2="450" />
+  </g>
+
+  <!-- UTXO input splitting into recipient + change outputs -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Input box -->
+    <rect x="170" y="275" width="140" height="80" rx="10" fill="#f1ead9" stroke="#15213b" stroke-width="2.5" />
+    <circle cx="210" cy="315" r="12" stroke="#c26d2d" stroke-width="2.5" />
+    <line x1="235" y1="308" x2="285" y2="308" stroke="#15213b" stroke-width="2.5" />
+    <line x1="235" y1="324" x2="270" y2="324" stroke="#5d6677" stroke-width="2" />
+
+    <!-- Split curves -->
+    <path d="M 310 305 C 390 305, 400 220, 480 220" stroke="#15213b" stroke-width="2.5" />
+    <path d="M 310 325 C 390 325, 400 410, 480 410" stroke="#c26d2d" stroke-width="2.5" stroke-dasharray="7 6" />
+
+    <!-- Recipient output -->
+    <rect x="480" y="182" width="140" height="76" rx="10" fill="#fffcf5" stroke="#15213b" stroke-width="2.5" />
+    <circle cx="516" cy="220" r="10" fill="#c26d2d" />
+    <line x1="540" y1="214" x2="594" y2="214" stroke="#15213b" stroke-width="2.5" />
+    <line x1="540" y1="229" x2="580" y2="229" stroke="#5d6677" stroke-width="2" />
+
+    <!-- Change output -->
+    <rect x="480" y="372" width="140" height="76" rx="10" fill="#fffcf5" stroke="#15213b" stroke-width="2.5" />
+    <circle cx="516" cy="410" r="10" stroke="#c26d2d" stroke-width="2.5" />
+    <line x1="540" y1="404" x2="594" y2="404" stroke="#15213b" stroke-width="2.5" />
+    <line x1="540" y1="419" x2="580" y2="419" stroke="#5d6677" stroke-width="2" />
+  </g>
+
+  <!-- Connected block shapes -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="780" y1="315" x2="825" y2="315" stroke="#15213b" stroke-width="2.5" />
+    <line x1="925" y1="315" x2="970" y2="315" stroke="#15213b" stroke-width="2.5" />
+
+    <rect x="680" y="265" width="100" height="100" rx="12" fill="#f1ead9" stroke="#15213b" stroke-width="2.5" />
+    <rect x="825" y="265" width="100" height="100" rx="12" fill="#fffcf5" stroke="#15213b" stroke-width="2.5" />
+    <rect x="970" y="265" width="100" height="100" rx="12" fill="#fffcf5" stroke="#c26d2d" stroke-width="2.5" />
+
+    <!-- Cryptographic key motif inside middle block -->
+    <circle cx="863" cy="315" r="11" stroke="#c26d2d" stroke-width="2.5" />
+    <path d="M 874 315 L 898 315 L 898 325 M 888 315 L 888 322" stroke="#15213b" stroke-width="2.5" />
+  </g>
+</svg>

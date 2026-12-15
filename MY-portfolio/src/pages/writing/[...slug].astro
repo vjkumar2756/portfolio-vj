@@ -1,0 +1,160 @@
+---
+import '../../styles/writing.css';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleHeader from '../../components/writing/ArticleHeader.astro';
+import ReadingProgress from '../../components/writing/ReadingProgress.astro';
+import RelatedArticles from '../../components/writing/RelatedArticles.astro';
+import TableOfContents from '../../components/writing/TableOfContents.astro';
+import { profile } from '../../data/profile';
+import {
+  getArticleCover,
+  getArticleDate,
+  getArticleExcerpt,
+  getArticleUpdatedDate,
+  getPreviewArticles,
+  getPublishedArticles,
+  getRelatedArticles,
+} from '../../lib/writing';
+
+export async function getStaticPaths() {
+  const articles = await getPreviewArticles();
+  const published = await getPublishedArticles();
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article, allArticles: published },
+  }));
+}
+
+const { article, allArticles } = Astro.props;
+const { Content, headings } = await render(article);
+const related = getRelatedArticles(article, allArticles, 3);
+const isDraft = Boolean(article.data.draft);
+const excerpt = getArticleExcerpt(article);
+const cover = getArticleCover(article);
+const publishedAt = getArticleDate(article);
+const updatedAt = getArticleUpdatedDate(article);
+
+const blogPostingJsonLd = !isDraft
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: article.data.title,
+      description: excerpt,
+      author: {
+        '@type': 'Person',
+        name: article.data.author,
+        url: Astro.site?.toString() ?? 'https://vijay-fulwariya.vercel.app',
+      },
+      ...(publishedAt ? { datePublished: publishedAt.toISOString() } : {}),
+      ...(updatedAt ? { dateModified: updatedAt.toISOString() } : {}),
+      ...(cover ? { image: new URL(cover, Astro.site).toString() } : {}),
+      mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).toString(),
+    }
+  : undefined;
+---
+
+<BaseLayout
+  title={`${article.data.title} · ${profile.name}`}
+  description={excerpt}
+  ogType="article"
+  image={article.data.ogImage ?? cover}
+  imageAlt={article.data.coverAlt}
+  theme="journal"
+  noindex={isDraft}
+  loadKatex={true}
+>
+  {blogPostingJsonLd && (
+    <script type="application/ld+json" slot="head" set:html={JSON.stringify(blogPostingJsonLd)} />
+  )}
+
+  <ReadingProgress />
+
+  <div class="wrap">
+    {isDraft && (
+      <aside class="draft-banner card" role="status">
+        <strong>Draft preview:</strong> This article is marked <code>draft: true</code> and is excluded from public lists, sitemaps, and production builds.
+      </aside>
+    )}
+
+    <ArticleHeader article={article} />
+
+    <div class="article-shell">
+      <div class="prose">
+        <Content />
+      </div>
+      <TableOfContents headings={headings} />
+    </div>
+
+    <aside class="author-bio card" aria-label="About the author">
+      <p class="author-label">About the author</p>
+      <p class="author-name">{profile.name}</p>
+      <p class="author-text">{profile.intro}</p>
+      <div class="author-links">
+        <a href="/about">About</a>
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">
+          GitHub<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+          LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    </aside>
+
+    <RelatedArticles articles={related} />
+  </div>
+</BaseLayout>
+
+<style>
+  .draft-banner {
+    margin-top: 1.5rem;
+    border-left: 3px solid var(--amber);
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 0.94rem;
+  }
+
+  .author-bio {
+    margin-top: 3rem;
+    max-width: 68ch;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .author-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .author-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .author-text {
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+
+  .author-links {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .author-links a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .author-links a:hover {
+    text-decoration: underline;
+  }
+</style>

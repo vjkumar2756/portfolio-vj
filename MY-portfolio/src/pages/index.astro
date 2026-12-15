@@ -1,0 +1,311 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeCard from '../components/CodeCard.astro';
+import ContributionCard from '../components/ContributionCard.astro';
+import Icon from '../components/Icon.astro';
+import SelectedCard from '../components/SelectedCard.astro';
+import ArticleCard from '../components/writing/ArticleCard.astro';
+import { visibleContributions, visibleOrgs } from '../data/openSource';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import { hasOpenSource, hasResume, isExternalUrl } from '../lib/site';
+import { getPublishedArticles } from '../lib/writing';
+
+const showOss = hasOpenSource();
+const orgs = visibleOrgs();
+const mainOrgs = orgs.filter((o) => !o.minor);
+const minorOrgs = orgs.filter((o) => o.minor);
+const pinnedPrs = orgs.flatMap((o) => visibleContributions(o)).filter((c) => c.pinned);
+const visibleProjects = projects.filter((p) => !p.hidden);
+const publishedArticles = await getPublishedArticles();
+const showResume = hasResume();
+const resumeExternal = isExternalUrl(profile.resumePath);
+const headlineParts = profile.headline.split(' · ').map((s) => s.trim()).filter(Boolean);
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  url: Astro.site?.toString() ?? 'https://vijay-fulwariya.vercel.app',
+  sameAs: [profile.github, profile.linkedin],
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Indian Institute of Information Technology, Kota',
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Jaipur',
+    addressRegion: 'Rajasthan',
+    addressCountry: 'IN',
+  },
+};
+---
+
+<BaseLayout title={`${profile.name} · ${profile.headline}`}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(personJsonLd)} />
+
+  <section class="hero wrap">
+    <div class="hero-left reveal" style="--i: 0">
+      <h1>{profile.name}</h1>
+
+      <p class="hero-headline">
+        {headlineParts.map((part, idx) => (
+          <>
+            <span class="headline-part">{part}</span>
+            {idx < headlineParts.length - 1 && <span class="headline-sep" aria-hidden="true"> · </span>}
+          </>
+        ))}
+      </p>
+
+      <p class="hero-intro">{profile.intro}</p>
+
+      <div class="btn-row">
+        <a href={showOss ? '/open-source' : '/projects'} class="btn btn-primary">
+          {showOss ? 'See my open-source work' : 'See my projects'}
+          <Icon name="arrow" size={15} />
+        </a>
+
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" class="btn">
+          <Icon name="github" size={15} />
+          GitHub
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="btn">
+          <Icon name="linkedin" size={15} />
+          LinkedIn
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+
+        {showResume && (
+          <a
+            href={profile.resumePath}
+            target={resumeExternal ? '_blank' : undefined}
+            rel={resumeExternal ? 'noopener noreferrer' : undefined}
+            download={resumeExternal ? undefined : true}
+            class="btn"
+          >
+            <Icon name={resumeExternal ? 'external' : 'download'} size={15} />
+            Resume
+            {resumeExternal && <span class="sr-only"> (opens in a new tab)</span>}
+          </a>
+        )}
+
+        {profile.email && (
+          <a href={`mailto:${profile.email}`} class="btn">
+            <Icon name="mail" size={15} />
+            Email
+          </a>
+        )}
+      </div>
+    </div>
+
+    <div class="hero-right reveal" style="--i: 1">
+      <CodeCard
+        filename={profile.codeCard.filename}
+        variable={profile.codeCard.variable}
+        entries={profile.codeCard.entries}
+      />
+    </div>
+  </section>
+
+  {showOss && mainOrgs.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Open source</p>
+          <h2>Projects I contribute to</h2>
+        </div>
+        <a href="/open-source" class="section-link">
+          View all <Icon name="arrow" size={14} />
+        </a>
+      </div>
+
+      <div class="grid-2">
+        {mainOrgs.map((org, idx) => (
+          <article class="card card-link org-card reveal" style={`--i: ${idx}`}>
+            <div class="org-card-top">
+              <span class="org-card-role">{org.role}</span>
+              {org.program && <span class="badge badge-merged">{org.program}</span>}
+            </div>
+            <h3 class="org-card-title">
+              <a href={`/open-source#${org.id}`} class="stretched-link">
+                {org.name}
+              </a>
+            </h3>
+            <p class="org-card-blurb">{org.cardBlurb}</p>
+            <ul class="chip-list">
+              {org.tech.slice(0, 5).map((t) => (
+                <li class="chip">{t}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      {minorOrgs.length > 0 && (
+        <p class="also-contributed">
+          Also contributed to{' '}
+          {minorOrgs.map((org, idx) => (
+            <>
+              <a href={`/open-source#${org.id}`}>{org.name}</a>
+              {idx < minorOrgs.length - 1 ? ', ' : '.'}
+            </>
+          ))}
+        </p>
+      )}
+    </section>
+  )}
+
+  {showOss && pinnedPrs.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Highlighted pull requests</p>
+          <h2>Key contributions</h2>
+        </div>
+        <a href="/open-source" class="section-link">
+          View all <Icon name="arrow" size={14} />
+        </a>
+      </div>
+
+      <div class="grid-2">
+        {pinnedPrs.map((pr, idx) => (
+          <ContributionCard contribution={pr} index={idx} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {visibleProjects.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Personal projects</p>
+          <h2>Things I&apos;ve built</h2>
+        </div>
+        <a href="/projects" class="section-link">
+          View all <Icon name="arrow" size={14} />
+        </a>
+      </div>
+
+      <div class="grid-3">
+        {visibleProjects.map((project, idx) => (
+          <SelectedCard project={project} index={idx} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {publishedArticles.length > 0 && (
+    <section class="section wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Writing</p>
+          <h2>Technical Writing</h2>
+          <p class="section-desc">
+            Notes on the systems I&apos;m learning, the problems I&apos;m debugging, and the things I build.
+          </p>
+        </div>
+        <a href="/writing" class="section-link">
+          View all writing <Icon name="arrow" size={14} />
+        </a>
+      </div>
+
+      <div class="grid-2">
+        {publishedArticles.slice(0, 2).map((article, idx) => (
+          <ArticleCard article={article} index={idx} />
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: 2.25rem;
+    align-items: center;
+    padding-top: clamp(2.5rem, 5.5vw, 4.5rem);
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .hero-headline {
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .headline-part {
+    white-space: nowrap;
+  }
+
+  .hero-intro {
+    margin-top: 1.15rem;
+    margin-bottom: 1.5rem;
+    max-width: 56ch;
+    color: var(--text-2);
+  }
+
+  .section-desc {
+    margin-top: 0.35rem;
+    color: var(--text-2);
+    max-width: 58ch;
+  }
+
+  .org-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .org-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .org-card-role {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .org-card-title {
+    font-size: 1.25rem;
+  }
+
+  .org-card-blurb {
+    color: var(--text-2);
+    font-size: 0.96rem;
+    flex: 1;
+  }
+
+  .also-contributed {
+    margin-top: 1.1rem;
+    font-size: 0.95rem;
+    color: var(--text-2);
+  }
+
+  .also-contributed a {
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .also-contributed a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

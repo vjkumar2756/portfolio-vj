@@ -1,0 +1,37 @@
+---
+interface Props {
+  title?: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+---
+
+<section class:list={['rich-panel card', className]}>
+  {title && <h2 class="rich-title">{title}</h2>}
+  <div class="rich-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .rich-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .rich-title {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .rich-body {
+    font-size: 0.96rem;
+    color: var(--text-2);
+  }
+</style>

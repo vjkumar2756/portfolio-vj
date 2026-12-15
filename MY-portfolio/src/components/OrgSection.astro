@@ -1,0 +1,328 @@
+---
+import type { Organization } from '../data/types';
+import { visibleContributions } from '../data/openSource';
+import { formatMonth, prUrl } from '../lib/site';
+import ContributionCard from './ContributionCard.astro';
+import Icon from './Icon.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  org: Organization;
+}
+
+const { org } = Astro.props;
+const allContribs = visibleContributions(org);
+const highlighted = allContribs.filter((c) => c.featured || c.status === 'in-review');
+const moreMerged = allContribs.filter((c) => !c.featured && c.status === 'merged');
+---
+
+<section id={org.id} class="org-section">
+  <div class="org-head">
+    <div>
+      <div class="org-meta">
+        <span class="org-role">{org.role}</span>
+        {org.program && <span class="badge badge-merged">{org.program}</span>}
+      </div>
+      <h2 class="org-title">{org.name}</h2>
+      <p class="org-desc">{org.description}</p>
+    </div>
+
+    <div class="org-links">
+      <a href={org.githubUrl} target="_blank" rel="noopener noreferrer" class="btn">
+        <Icon name="github" size={15} />
+        GitHub
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      {org.website && (
+        <a href={org.website} target="_blank" rel="noopener noreferrer" class="btn">
+          <Icon name="external" size={15} />
+          Website
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+  </div>
+
+  <p class="org-overview">{org.overview}</p>
+
+  <div class="org-submeta">
+    {org.repos.length > 0 && (
+      <div class="meta-block">
+        <span class="meta-label">Repositories</span>
+        <div class="meta-links">
+          {org.repos.map((r) => (
+            <a href={r.url} target="_blank" rel="noopener noreferrer">
+              {r.label}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {org.evidence && org.evidence.length > 0 && (
+      <div class="meta-block">
+        <span class="meta-label">Evidence</span>
+        <div class="meta-links">
+          {org.evidence.map((e) => (
+            <a href={e.url} target="_blank" rel="noopener noreferrer">
+              {e.label}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <div class="meta-block">
+      <span class="meta-label">Tech stack</span>
+      <ul class="chip-list">
+        {org.tech.map((t) => (
+          <li class="chip">{t}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  {org.themes.length > 0 && (
+    <div class="themes-block">
+      <h3 class="sub-heading">What I worked on</h3>
+      <div class="grid-3">
+        {org.themes.map((theme) => (
+          <div class="card theme-card">
+            <h4>{theme.title}</h4>
+            <p>{theme.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {highlighted.length > 0 && (
+    <div class="prs-block">
+      <h3 class="sub-heading">Highlighted pull requests</h3>
+      <div class="grid-2">
+        {highlighted.map((pr, idx) => (
+          <ContributionCard contribution={pr} index={idx} />
+        ))}
+      </div>
+    </div>
+  )}
+
+  {moreMerged.length > 0 && (
+    <div class="more-block">
+      <h3 class="sub-heading">More merged</h3>
+      <ul class="more-list">
+        {moreMerged.map((pr) => (
+          <li class="more-row" data-tags={pr.tags.join(',')}>
+            <a
+              href={prUrl(pr.repo, pr.number)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="more-link"
+            >
+              <span class="more-repo">
+                {pr.repo}#{pr.number}
+              </span>
+              <span class="more-title">{pr.title}</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+            <div class="more-right">
+              <StatusBadge status={pr.status} />
+              {pr.mergedOn && <span class="more-date">{formatMonth(pr.mergedOn)}</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</section>
+
+<style>
+  .org-section {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 5rem;
+  }
+
+  .org-section:last-of-type {
+    border-bottom: none;
+  }
+
+  .org-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .org-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .org-role {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .org-title {
+    font-size: clamp(1.5rem, 2.8vw, 1.9rem);
+  }
+
+  .org-desc {
+    margin-top: 0.35rem;
+    color: var(--text-2);
+    max-width: 65ch;
+  }
+
+  .org-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .org-overview {
+    margin-top: 1.1rem;
+    max-width: 72ch;
+    color: var(--text);
+  }
+
+  .org-submeta {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding: 1rem 1.15rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .meta-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .meta-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .meta-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+
+  .sub-heading {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.9rem;
+  }
+
+  .themes-block,
+  .prs-block,
+  .more-block {
+    margin-top: 1.85rem;
+  }
+
+  .theme-card h4 {
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .theme-card p {
+    font-size: 0.92rem;
+    color: var(--text-2);
+  }
+
+  .more-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .more-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .more-row:last-child {
+    border-bottom: none;
+  }
+
+  .more-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    text-decoration: none;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .more-link:hover .more-title {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  .more-repo {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .more-title {
+    font-size: 0.94rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .more-right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .more-date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .more-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

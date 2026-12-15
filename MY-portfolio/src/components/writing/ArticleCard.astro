@@ -1,0 +1,104 @@
+---
+import {
+  getArticleCover,
+  getArticleDate,
+  getArticleExcerpt,
+  getReadingTime,
+  type WritingEntry,
+} from '../../lib/writing';
+import ArticleMeta from './ArticleMeta.astro';
+import CoverImage from './CoverImage.astro';
+
+interface Props {
+  article: WritingEntry;
+  index?: number;
+}
+
+const { article, index = 0 } = Astro.props;
+const { title, category, author, tags, coverAlt } = article.data;
+const cover = getArticleCover(article);
+const excerpt = getArticleExcerpt(article);
+const publishedAt = getArticleDate(article);
+const readingTime = getReadingTime(article.body);
+---
+
+<article class="card card-link article-card reveal" style={`--i: ${index}`}>
+  {cover && (
+    <div class="card-thumb">
+      <CoverImage cover={cover} alt={coverAlt ?? title} />
+    </div>
+  )}
+
+  <div class="card-body">
+    <p class="card-kicker">{category}</p>
+    <h3 class="card-title">
+      <a href={`/writing/${article.id}`} class="stretched-link">
+        {title}
+      </a>
+    </h3>
+    <p class="card-desc">{excerpt}</p>
+    <div class="card-foot">
+      <ArticleMeta
+        author={author}
+        publishedAt={publishedAt}
+        readingTime={readingTime}
+        tags={tags}
+        maxTags={3}
+      />
+    </div>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-thumb {
+    aspect-ratio: 16 / 10;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-thumb :global(.cover-picture) {
+    height: 100%;
+  }
+
+  .card-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+  }
+
+  .card-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    line-height: 1.25;
+  }
+
+  .card-desc {
+    font-size: 0.95rem;
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-foot {
+    margin-top: auto;
+    padding-top: 0.55rem;
+  }
+</style>

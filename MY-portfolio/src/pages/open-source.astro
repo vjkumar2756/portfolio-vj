@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import OrgSection from '../components/OrgSection.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { visibleContributions, visibleOrgs } from '../data/openSource';
+import { profile } from '../data/profile';
+
+const orgs = visibleOrgs();
+const allContributions = orgs.flatMap((o) => visibleContributions(o));
+
+const tagCounts = new Map<string, number>();
+for (const pr of allContributions) {
+  for (const tag of pr.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const filterTags = Array.from(tagCounts.entries())
+  .filter(([, count]) => count >= 3)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([tag]) => tag);
+
+const prSearchUrl = `https://github.com/pulls?q=is%3Apr+author%3A${profile.githubUsername}`;
+---
+
+<BaseLayout
+  title={`Open Source · ${profile.name}`}
+  description={`Open-source pull requests and contributions by ${profile.name}.`}
+>
+  <PageHeader
+    eyebrow="Open source"
+    title="Open-source contributions"
+    lede="Every pull request on this page links straight to GitHub. Merged PRs are listed with the date they were merged; open ones are marked as in review. Closed or abandoned PRs are left out."
+  >
+    <a href={prSearchUrl} target="_blank" rel="noopener noreferrer" class="section-link">
+      View my pull requests on GitHub <Icon name="arrow" size={14} />
+      <span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </PageHeader>
+
+  <div class="wrap oss-controls">
+    {orgs.length > 1 && (
+      <nav class="jump-nav" aria-label="Jump to organization">
+        <span class="jump-label">Jump to:</span>
+        <ul class="jump-list">
+          {orgs.map((org) => (
+            <li>
+              <a href={`#${org.id}`}>{org.name}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {filterTags.length > 0 && (
+      <div class="filter-bar" id="oss-filter-bar" hidden>
+        <div class="filter-chips" role="group" aria-label="Filter pull requests by technology">
+          <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">
+            All
+          </button>
+          {filterTags.map((tag) => (
+            <button type="button" class="filter-chip" data-filter={tag} aria-pressed="false">
+              {tag}
+            </button>
+          ))}
+        </div>
+        <p class="filter-status" id="oss-filter-status" aria-live="polite"></p>
+      </div>
+    )}
+  </div>
+
+  <div class="wrap">
+    <p class="empty-state card" id="oss-empty" hidden>
+      No pull requests match that filter.
+    </p>
+
+    {orgs.map((org) => (
+      <OrgSection org={org} />
+    ))}
+  </div>
+
+  <script>
+    const bar = document.getElementById('oss-filter-bar');
+    const statusEl = document.getElementById('oss-filter-status');
+    const emptyEl = document.getElementById('oss-empty');
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-chip'));
+    const prItems = Array.from(document.querySelectorAll<HTMLElement>('[data-tags]'));
+
+    if (bar && buttons.length > 0 && prItems.length > 0) {
+      bar.hidden = false;
+
+      const applyFilter = (selected: string) => {
+        buttons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.filter === selected));
+        });
+
+        let visibleCount = 0;
+        prItems.forEach((item) => {
+          const tags = (item.dataset.tags ?? '').split(',').filter(Boolean);
+          const match = selected === 'all' || tags.includes(selected);
+          item.hidden = !match;
+          if (match) visibleCount += 1;
+        });
+
+        if (statusEl) {
+          statusEl.textContent = `Showing ${visibleCount} pull request${visibleCount === 1 ? '' : 's'}`;
+        }
+
+        if (emptyEl) {
+          emptyEl.hidden = visibleCount > 0;
+        }
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFilter(btn.dataset.filter ?? 'all');
+        });
+      });
+
+      applyFilter('all');
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .oss-controls {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+  }
+
+  .jump-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .jump-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.94rem;
+  }
+
+  .jump-list a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .jump-list a:hover {
+    text-decoration: underline;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-chip {
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+
+  .filter-chip:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .filter-chip[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .filter-status {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .empty-state {
+    margin-top: 1.5rem;
+    color: var(--text-2);
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/newsreader';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { profile } from '../data/profile';
+import { hasPublishedArticles } from '../lib/writing';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  theme?: 'default' | 'journal';
+  loadKatex?: boolean;
+}
+
+const {
+  title,
+  description = profile.metaDescription,
+  ogType = 'website',
+  image = '/og-default.svg',
+  imageAlt = `${profile.name} — ${profile.headline}`,
+  noindex = false,
+  theme = 'default',
+  loadKatex = false,
+} = Astro.props;
+
+const hasWriting = await hasPublishedArticles();
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImageUrl = image ? new URL(image, Astro.site).toString() : undefined;
+const themeColor = theme === 'journal' ? '#f8f3e8' : '#f8f8f5';
+---
+
+<!doctype html>
+<html lang="en" data-theme={theme === 'journal' ? 'journal' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={themeColor} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="en_IN" />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogImageUrl && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {ogImageUrl && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+
+    {loadKatex && <link rel="stylesheet" href="/katex/katex.min.css" />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header hasWriting={hasWriting} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer hasWriting={hasWriting} />
+  </body>
+</html>

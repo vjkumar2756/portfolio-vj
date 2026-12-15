@@ -1,0 +1,109 @@
+---
+import type { SkillGroup as SkillGroupType } from '../data/types';
+import { visibleOrgs } from '../data/openSource';
+import { projects } from '../data/projects';
+
+interface Props {
+  group: SkillGroupType;
+  index?: number;
+}
+
+const { group, index = 0 } = Astro.props;
+
+const orgMap = new Map(visibleOrgs().map((o) => [o.id, { label: o.name, href: `/open-source#${o.id}` }]));
+const projectMap = new Map(
+  projects.filter((p) => !p.hidden).map((p) => [p.slug, { label: p.name, href: `/projects/${p.slug}` }]),
+);
+
+function resolveTarget(id: string): { label: string; href: string } | undefined {
+  return projectMap.get(id) ?? orgMap.get(id);
+}
+---
+
+<section class="card skill-group reveal" style={`--i: ${index}`}>
+  <h2 class="group-title">{group.title}</h2>
+  {group.note && <p class="group-note">{group.note}</p>}
+
+  <ul class="skill-list">
+    {group.items.map((item) => {
+      const links = (item.usedIn ?? []).map(resolveTarget).filter((x): x is { label: string; href: string } => Boolean(x));
+      return (
+        <li class="skill-row">
+          <span class="skill-name">{item.name}</span>
+          {links.length > 0 && (
+            <span class="skill-used">
+              used in{' '}
+              {links.map((link, idx) => (
+                <>
+                  <a href={link.href}>{link.label}</a>{idx < links.length - 1 ? ', ' : ''}
+                </>
+              ))}
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .skill-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .group-title {
+    font-size: 1.15rem;
+  }
+
+  .group-note {
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+
+  .skill-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .skill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .skill-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .skill-name {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .skill-used {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .skill-used a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .skill-used a:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+</style>

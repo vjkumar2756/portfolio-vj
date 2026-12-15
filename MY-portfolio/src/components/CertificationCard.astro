@@ -1,0 +1,85 @@
+---
+import type { Certification } from '../data/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  cert: Certification;
+  index?: number;
+}
+
+const { cert, index = 0 } = Astro.props;
+const isProf = cert.kind === 'professional-certificate';
+---
+
+<article class="card cert-card reveal" style={`--i: ${index}`}>
+  <div class="cert-top">
+    <span class="cert-provider">{cert.provider}</span>
+    {isProf && <span class="badge badge-merged">Professional Certificate</span>}
+  </div>
+
+  <h3 class="cert-name">{cert.name}</h3>
+
+  {(cert.issued || cert.url) && (
+    <div class="cert-foot">
+      {cert.issued && <span class="cert-issued">{cert.issued}</span>}
+      {cert.url && (
+        <a href={cert.url} target="_blank" rel="noopener noreferrer" class="cert-link">
+          <Icon name="external" size={14} />
+          Verify
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+  )}
+</article>
+
+<style>
+  .cert-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .cert-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .cert-provider {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .cert-name {
+    font-size: 1.02rem;
+    line-height: 1.35;
+  }
+
+  .cert-foot {
+    margin-top: auto;
+    padding-top: 0.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .cert-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .cert-link:hover {
+    text-decoration: underline;
+  }
+</style>

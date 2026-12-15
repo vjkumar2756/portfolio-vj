@@ -1,0 +1,45 @@
+---
+import '../../styles/writing.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/writing/ArticleCard.astro';
+import { profile } from '../../data/profile';
+import { getPublishedArticles } from '../../lib/writing';
+
+const articles = await getPublishedArticles();
+---
+
+<BaseLayout
+  title={`Technical Writing · ${profile.name}`}
+  description="Explaining what I learn through open source, security, and software engineering."
+  theme="journal"
+  noindex={articles.length === 0}
+>
+  <header class="wrap writing-hero">
+    <p class="eyebrow">Writing</p>
+    <h1 class="writing-title">Technical Writing</h1>
+    <p class="writing-lede">
+      Explaining what I learn through open source, security, and software engineering.
+    </p>
+  </header>
+
+  <section class="wrap">
+    {articles.length === 0 ? (
+      <div class="card empty-journal">
+        <p>No published articles yet.</p>
+      </div>
+    ) : (
+      <div class="articles-grid">
+        {articles.map((article, idx) => (
+          <ArticleCard article={article} index={idx} />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .empty-journal {
+    color: var(--text-2);
+    max-width: 56ch;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import { getCoverSources } from '../../lib/writing';
+
+interface Props {
+  cover?: string;
+  alt?: string;
+  class?: string;
+}
+
+const { cover, alt = '', class: className } = Astro.props;
+const sources = getCoverSources(cover);
+---
+
+{cover && sources.fallback && (
+  <picture class:list={['cover-picture', className]}>
+    {sources.webp && <source srcset={sources.webp} type="image/webp" />}
+    <img src={sources.fallback} alt={alt} width="1200" height="630" loading="lazy" decoding="async" />
+  </picture>
+)}
+
+<style>
+  .cover-picture {
+    display: block;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+
+  .cover-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

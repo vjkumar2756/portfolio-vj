@@ -1,0 +1,119 @@
+---
+import type { Project } from '../data/types';
+import Icon from './Icon.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  project: Project;
+  index?: number;
+}
+
+const { project, index = 0 } = Astro.props;
+---
+
+<article class="card card-link project-card reveal" style={`--i: ${index}`}>
+  <div class="project-head">
+    <div>
+      <p class="project-tagline">{project.tagline}</p>
+      <h2 class="project-title">
+        <a href={`/projects/${project.slug}`} class="stretched-link">
+          {project.name}
+        </a>
+      </h2>
+    </div>
+    <StatusBadge status={project.status} />
+  </div>
+
+  <p class="project-desc">{project.description}</p>
+
+  <ul class="chip-list">
+    {project.tech.map((t) => (
+      <li class="chip">{t}</li>
+    ))}
+  </ul>
+
+  <div class="project-links">
+    {project.repoLinks.map((repo) => (
+      <a href={repo.url} target="_blank" rel="noopener noreferrer" class="ext-link">
+        <Icon name="github" size={14} />
+        {repo.label}
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    ))}
+    {project.demo && (
+      <a href={project.demo} target="_blank" rel="noopener noreferrer" class="ext-link">
+        <Icon name="external" size={14} />
+        Live demo
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    )}
+    <span class="detail-hint">
+      Details <Icon name="arrow" size={14} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .project-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .project-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+  }
+
+  .project-title {
+    font-size: 1.3rem;
+  }
+
+  .project-desc {
+    color: var(--text-2);
+    font-size: 0.98rem;
+  }
+
+  .project-links {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.15rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .ext-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-2);
+    text-decoration: none;
+  }
+
+  .ext-link:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  .detail-hint {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent);
+  }
+</style>

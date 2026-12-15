@@ -1,0 +1,38 @@
+---
+interface Props {
+  author: string;
+  publishedAt?: Date;
+  readingTime?: string;
+  tags?: string[];
+  maxTags?: number;
+}
+
+const { author, tags = [], maxTags } = Astro.props;
+const visibleTags = typeof maxTags === 'number' ? tags.slice(0, maxTags) : tags;
+---
+
+<div class="article-meta">
+  <span class="meta-line">By {author}</span>
+  {visibleTags.length > 0 && (
+    <ul class="chip-list">
+      {visibleTags.map((tag) => (
+        <li class="chip">{tag}</li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<style>
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+  }
+
+  .meta-line {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-2);
+  }
+</style>

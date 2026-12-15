@@ -1,0 +1,235 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Rich from '../components/Rich.astro';
+import { profile } from '../data/profile';
+
+const visibleEducation = profile.education.filter((e) => !e.hidden);
+const visibleExperience = (profile.experience ?? []).filter((e) => !e.hidden);
+const visibleCourses = profile.coursework.filter((c) => !c.hidden);
+---
+
+<BaseLayout title={`About Me · ${profile.name}`} description={profile.metaDescription}>
+  <PageHeader eyebrow="About Me" title="A bit about me" />
+
+  <div class="wrap about-layout">
+    <div class="about-main">
+      <div class="about-prose reveal" style="--i: 0">
+        {profile.aboutParagraphs.map((para) => (
+          <p>{para}</p>
+        ))}
+
+        {profile.currentFocus.length > 0 && (
+          <div class="focus-block">
+            <h2>Current focus</h2>
+            <ul>
+              {profile.currentFocus.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <aside class="about-side">
+      {profile.photo && (
+        <div class="about-photo-wrap reveal" style="--i: 0">
+          <Image
+            src={profile.photo.src}
+            alt={profile.photo.alt}
+            widths={[360, 560, 720]}
+            sizes="(max-width: 860px) 100vw, 360px"
+            class="about-photo"
+          />
+        </div>
+      )}
+
+      {visibleEducation.length > 0 && (
+        <Rich title="Education">
+          <ul class="side-list">
+            {visibleEducation.map((edu) => (
+              <li class="side-item">
+                <p class="side-primary">{edu.institution}</p>
+                <p class="side-secondary">{edu.degree}</p>
+                {(edu.period || edu.location) && (
+                  <p class="side-meta">
+                    {[edu.period, edu.location].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+                {edu.detail && <p class="side-detail">{edu.detail}</p>}
+              </li>
+            ))}
+          </ul>
+        </Rich>
+      )}
+
+      {visibleExperience.length > 0 && (
+        <Rich title="Experience">
+          <ul class="side-list">
+            {visibleExperience.map((exp) => (
+              <li class="side-item">
+                <p class="side-primary">
+                  {exp.role} · {exp.company}
+                </p>
+                <p class="side-meta">
+                  {[exp.period, exp.location].filter(Boolean).join(' · ')}
+                </p>
+                <ul class="exp-points">
+                  {exp.points.map((pt) => (
+                    <li>{pt}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </Rich>
+      )}
+
+      {visibleCourses.length > 0 && (
+        <Rich title="Coursework">
+          <ul class="chip-list">
+            {visibleCourses.map((course) => (
+              <li class="chip">{course.name}</li>
+            ))}
+          </ul>
+        </Rich>
+      )}
+
+      {profile.interests.length > 0 && (
+        <Rich title="Interests">
+          <ul class="interest-list">
+            {profile.interests.map((interest) => (
+              <li>{interest}</li>
+            ))}
+          </ul>
+        </Rich>
+      )}
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    gap: 2.25rem;
+    padding-top: 2.25rem;
+    align-items: start;
+  }
+
+  .about-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .about-photo-wrap {
+    width: 100%;
+    padding: 0.45rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-hover);
+    transform: rotate(1deg);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .about-photo-wrap:hover {
+    transform: rotate(0deg);
+  }
+
+  .about-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: calc(var(--radius) - 4px);
+  }
+
+  .about-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    color: var(--text);
+  }
+
+  .focus-block {
+    margin-top: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .focus-block h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .focus-block ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text-2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .about-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .side-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .side-primary {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .side-secondary {
+    color: var(--text-2);
+    margin-top: 0.15rem;
+  }
+
+  .side-meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+
+  .side-detail {
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+  }
+
+  .exp-points {
+    margin: 0.5rem 0 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .interest-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  @media (max-width: 860px) {
+    .about-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

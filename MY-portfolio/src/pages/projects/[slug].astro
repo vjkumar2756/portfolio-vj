@@ -1,0 +1,340 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { profile } from '../../data/profile';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects
+    .filter((p) => !p.hidden)
+    .map((project) => ({
+      params: { slug: project.slug },
+      props: { project },
+    }));
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={`${project.name} · ${profile.name}`} description={project.description}>
+  <article class="wrap project-detail">
+    <div class="back-row reveal" style="--i: 0">
+      <a href="/projects" class="back-link">
+        <span aria-hidden="true">&larr;</span> Back to projects
+      </a>
+    </div>
+
+    <header class="detail-header reveal" style="--i: 1">
+      <div class="detail-top">
+        <p class="eyebrow">{project.tagline}</p>
+        <StatusBadge status={project.status} />
+      </div>
+
+      <h1>{project.name}</h1>
+      <p class="detail-desc">{project.description}</p>
+
+      <div class="btn-row">
+        {project.repoLinks.map((repo) => (
+          <a href={repo.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <Icon name="github" size={15} />
+            {repo.label}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        ))}
+        {project.demo && (
+          <a href={project.demo} target="_blank" rel="noopener noreferrer" class="btn">
+            <Icon name="external" size={15} />
+            Live demo
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+        {project.backend && (
+          <a href={project.backend} target="_blank" rel="noopener noreferrer" class="btn">
+            <Icon name="external" size={15} />
+            Backend
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+      </div>
+    </header>
+
+    <div class="detail-sections">
+      <section class="detail-block">
+        <h2 class="mono-label">The problem</h2>
+        <p>{project.problem}</p>
+      </section>
+
+      <section class="detail-block">
+        <h2 class="mono-label">What I built</h2>
+        <ul class="bullet-list">
+          {project.built.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      {project.architecture && project.architecture.length > 0 && (
+        <section class="detail-block">
+          <h2 class="mono-label">Architecture</h2>
+          <div class="arch-flow">
+            {project.architecture.map((step, idx) => (
+              <>
+                <div class="card arch-box">
+                  <h3>{step.label}</h3>
+                  <p>{step.detail}</p>
+                </div>
+                {idx < (project.architecture?.length ?? 0) - 1 && (
+                  <div class="arch-arrow" aria-hidden="true">
+                    <Icon name="arrow" size={18} />
+                  </div>
+                )}
+              </>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {project.dataset && (
+        <section class="detail-block">
+          <h2 class="mono-label">Dataset</h2>
+          <div class="card dataset-card">
+            <p class="dataset-name">{project.dataset.name}</p>
+            <p class="dataset-meta">Source: {project.dataset.source}</p>
+            {project.dataset.size && <p class="dataset-meta">Size: {project.dataset.size}</p>}
+            {project.dataset.link && (
+              <a
+                href={project.dataset.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="section-link"
+              >
+                Dataset link <Icon name="external" size={14} />
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+
+      {project.approach && project.approach.length > 0 && (
+        <section class="detail-block">
+          <h2 class="mono-label">Approach / Model</h2>
+          <ol class="bullet-list">
+            {project.approach.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {project.results && project.results.length > 0 && (
+        <section class="detail-block">
+          <h2 class="mono-label">Results</h2>
+          <div class="grid-2">
+            {project.results.map((res) => (
+              <div class="card result-card">
+                <p class="result-metric">{res.metric}</p>
+                <p class="result-value">{res.value}</p>
+                <p class="result-how">{res.howMeasured}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {project.decisions.length > 0 && (
+        <section class="detail-block">
+          <h2 class="mono-label">Technical decisions</h2>
+          <div class="grid-2">
+            {project.decisions.map((dec) => (
+              <div class="card decision-card">
+                <h3>{dec.title}</h3>
+                <p>{dec.detail}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section class="detail-block">
+        <h2 class="mono-label">Tech stack</h2>
+        <ul class="chip-list">
+          {project.tech.map((t) => (
+            <li class="chip">{t}</li>
+          ))}
+        </ul>
+      </section>
+
+      {project.screenshots && project.screenshots.length > 0 && (
+        <section class="detail-block">
+          <h2 class="mono-label">Screenshots</h2>
+          <div class="grid-2">
+            {project.screenshots.map((shot) => (
+              <figure class="card shot-card">
+                <img src={shot.src} alt={shot.alt} loading="lazy" decoding="async" />
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project-detail {
+    padding-top: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  .back-row {
+    margin-bottom: 1.25rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .detail-header {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .detail-desc {
+    margin-top: 0.75rem;
+    margin-bottom: 1.25rem;
+    max-width: 68ch;
+    color: var(--text-2);
+    font-size: 1.1rem;
+  }
+
+  .detail-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    padding-top: 2rem;
+  }
+
+  .detail-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .bullet-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 72ch;
+    color: var(--text-2);
+  }
+
+  .arch-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .arch-box {
+    flex: 1;
+    min-width: 0;
+    padding: 1rem;
+  }
+
+  .arch-box h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .arch-box p {
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+
+  .arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 860px) {
+    .arch-flow {
+      flex-direction: column;
+    }
+
+    .arch-arrow {
+      transform: rotate(90deg);
+      padding-block: 0.15rem;
+    }
+  }
+
+  .dataset-card,
+  .result-card,
+  .decision-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .dataset-name,
+  .result-metric {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .dataset-meta,
+  .result-how,
+  .decision-card p {
+    font-size: 0.92rem;
+    color: var(--text-2);
+  }
+
+  .result-value {
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .shot-card {
+    margin: 0;
+    padding: 0.5rem;
+  }
+
+  .shot-card img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+import type { CodeCardEntry } from '../data/types';
+
+interface Props {
+  filename: string;
+  variable: string;
+  entries: CodeCardEntry[];
+}
+
+const { filename, variable, entries } = Astro.props;
+const maxKeyLen = Math.max(...entries.map((e) => e.key.length + 2));
+---
+
+<aside class="code-card" aria-label="Work summary">
+  <div class="code-head">
+    <div class="dots" aria-hidden="true">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <span class="filename">{filename}</span>
+  </div>
+
+  <pre class="code-body"><code><span class="tok-var">{variable}</span> <span class="tok-op">=</span> <span class="tok-brace">&#123;</span>{'\n'}{entries.map((entry) => {
+  const keyText = `"${entry.key}"`;
+  const pad = ' '.repeat(Math.max(1, maxKeyLen - keyText.length + 1));
+  return <>{'  '}<span class="tok-key">{keyText}</span><span class="tok-op">:</span>{pad}<span class="tok-str">"</span>{entry.items.map((item, idx) => <><a href={item.url} class="code-link">{item.label}</a>{idx < entry.items.length - 1 ? <span class="tok-str">, </span> : ''}</>)}<span class="tok-str">"</span><span class="tok-op">,</span>{'\n'}</>;
+})}<span class="tok-brace">&#125;</span></code></pre>
+</aside>
+
+<style>
+  .code-card {
+    background: #141917;
+    color: #e2ece5;
+    border: 1px solid #242e29;
+    border-radius: 14px;
+    box-shadow:
+      0 20px 44px -16px rgb(15 23 19 / 0.35),
+      0 4px 12px -4px rgb(15 23 19 / 0.2);
+    overflow: hidden;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+
+  .code-card:hover {
+    transform: translateY(-2px);
+    border-color: #2f3d36;
+    box-shadow:
+      0 26px 52px -16px rgb(15 23 19 / 0.42),
+      0 8px 18px -6px rgb(15 23 19 / 0.24);
+  }
+
+  .code-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.85rem 1.15rem;
+    background: #141917;
+    border-bottom: 1px solid #222b27;
+  }
+
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+  }
+
+  .dot:nth-child(1) {
+    background: #ff5f56;
+  }
+
+  .dot:nth-child(2) {
+    background: #ffbd2e;
+  }
+
+  .dot:nth-child(3) {
+    background: #27c93f;
+  }
+
+  .filename {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: #8b9a92;
+  }
+
+  .code-body {
+    margin: 0;
+    padding: 1.15rem 1.15rem 1.3rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.66rem, 1.05vw, 0.78rem);
+    line-height: 1.8;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .tok-kw {
+    color: #f472b6;
+  }
+
+  .tok-var {
+    color: #e2e8f0;
+  }
+
+  .tok-type {
+    color: #7dd3fc;
+  }
+
+  .tok-op,
+  .tok-brace {
+    color: #94a3b8;
+  }
+
+  .tok-key {
+    color: #86efac;
+  }
+
+  .tok-str {
+    color: #a7f3d0;
+  }
+
+  .code-link {
+    color: #a7f3d0;
+    text-decoration: underline;
+    text-decoration-color: rgb(167 243 208 / 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .code-link:hover {
+    color: #ffffff;
+    text-decoration-color: #ffffff;
+  }
+</style>
