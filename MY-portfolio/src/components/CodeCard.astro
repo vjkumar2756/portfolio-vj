@@ -90,12 +90,12 @@ const maxKeyLen = Math.max(...entries.map((e) => e.key.length + 2));
 
   .code-body {
     margin: 0;
-    padding: 1.15rem 1.15rem 1.3rem;
+    padding: 1.05rem 1rem 1.2rem;
     font-family: var(--font-mono);
-    font-size: clamp(0.66rem, 1.05vw, 0.78rem);
+    font-size: clamp(0.62rem, 0.95vw, 0.73rem);
     line-height: 1.8;
-    white-space: pre;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-x: hidden;
   }
 
   .tok-kw {
