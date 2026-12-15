@@ -11,7 +11,7 @@ const visibleCourses = profile.coursework.filter((c) => !c.hidden);
 ---
 
 <BaseLayout title={`About Me · ${profile.name}`} description={profile.metaDescription}>
-  <PageHeader eyebrow="About Me" title="A bit about me" />
+  <PageHeader eyebrow="About Me" title={profile.name} />
 
   <div class="wrap about-layout">
     <div class="about-main">
