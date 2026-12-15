@@ -1,23 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeCard from '../components/CodeCard.astro';
-import ContributionCard from '../components/ContributionCard.astro';
 import Icon from '../components/Icon.astro';
 import SelectedCard from '../components/SelectedCard.astro';
-import ArticleCard from '../components/writing/ArticleCard.astro';
-import { visibleContributions, visibleOrgs } from '../data/openSource';
+import { visibleOrgs } from '../data/openSource';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { hasOpenSource, hasResume, isExternalUrl } from '../lib/site';
-import { getPublishedArticles } from '../lib/writing';
 
 const showOss = hasOpenSource();
 const orgs = visibleOrgs();
 const mainOrgs = orgs.filter((o) => !o.minor);
 const minorOrgs = orgs.filter((o) => o.minor);
-const pinnedPrs = orgs.flatMap((o) => visibleContributions(o)).filter((c) => c.pinned);
 const visibleProjects = projects.filter((p) => !p.hidden);
-const publishedArticles = await getPublishedArticles();
 const showResume = hasResume();
 const resumeExternal = isExternalUrl(profile.resumePath);
 const headlineParts = profile.headline.split(' · ').map((s) => s.trim()).filter(Boolean);
@@ -157,26 +152,6 @@ const personJsonLd = {
     </section>
   )}
 
-  {showOss && pinnedPrs.length > 0 && (
-    <section class="section wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Highlighted pull requests</p>
-          <h2>Key contributions</h2>
-        </div>
-        <a href="/open-source" class="section-link">
-          View all <Icon name="arrow" size={14} />
-        </a>
-      </div>
-
-      <div class="grid-2">
-        {pinnedPrs.map((pr, idx) => (
-          <ContributionCard contribution={pr} index={idx} />
-        ))}
-      </div>
-    </section>
-  )}
-
   {visibleProjects.length > 0 && (
     <section class="section wrap">
       <div class="section-head">
@@ -192,29 +167,6 @@ const personJsonLd = {
       <div class="grid-3">
         {visibleProjects.map((project, idx) => (
           <SelectedCard project={project} index={idx} />
-        ))}
-      </div>
-    </section>
-  )}
-
-  {publishedArticles.length > 0 && (
-    <section class="section wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Writing</p>
-          <h2>Technical Writing</h2>
-          <p class="section-desc">
-            Notes on the systems I&apos;m learning, the problems I&apos;m debugging, and the things I build.
-          </p>
-        </div>
-        <a href="/writing" class="section-link">
-          View all writing <Icon name="arrow" size={14} />
-        </a>
-      </div>
-
-      <div class="grid-2">
-        {publishedArticles.slice(0, 2).map((article, idx) => (
-          <ArticleCard article={article} index={idx} />
         ))}
       </div>
     </section>
@@ -248,12 +200,6 @@ const personJsonLd = {
     margin-bottom: 1.5rem;
     max-width: 56ch;
     color: var(--text-2);
-  }
-
-  .section-desc {
-    margin-top: 0.35rem;
-    color: var(--text-2);
-    max-width: 58ch;
   }
 
   .org-card {
